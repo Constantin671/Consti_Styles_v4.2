@@ -1,5 +1,5 @@
 
-name: Build
+name: Build Minecraft Mod
 
 on:
   push:
@@ -12,20 +12,30 @@ on:
 
 jobs:
   build:
-    name: Build Project
+    name: Build Mod
     runs-on: ubuntu-latest
 
     steps:
-      - name: Repository auschecken
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Umgebung einrichten
-        run: echo "Build-Umgebung wird eingerichtet"
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
 
-      - name: Projekt bauen
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Mod
         run: |
-          echo "Build gestartet"
-          echo "Build erfolgreich abgeschlossen"
+          chmod +x gradlew
+          ./gradlew build
 
-      - name: Build abgeschlossen
-        run: echo "Build erfolgreich!"
+      - name: Upload Mod Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-Mod
+          path: build/libs/*.jar
+          if-no-files-found: error
