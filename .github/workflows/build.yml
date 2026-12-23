@@ -3,11 +3,17 @@ name: Build Mod
 
 on:
   push:
+    branches:
+      - "**"
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Fabric Mod
     runs-on: ubuntu-latest
 
     steps:
@@ -19,15 +25,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+          cache: gradle
 
-      - name: Setup Gradle
+      - name: Setup Gradle 9.5.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
 
-      - name: Build Mod
-        run: ./gradlew build --no-daemon
+      - name: Build Fabric Mod
+        run: gradle build --no-daemon
 
       - name: Upload Mod
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Fabric-Mod
+          name: Fabric-Mod-Minecraft-26.2
           path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
